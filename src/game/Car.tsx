@@ -80,6 +80,7 @@ export function Car({ lowDetail = false }: { lowDetail?: boolean }) {
         throttle:controlsChanged ? 0 : Math.max(forward,touchController.InputThrottle)-Math.max(reverse,touchController.InputReverse),
         steer:controlsChanged ? 0 : Math.max(-1,Math.min(1,steer-touchController.InputSteer)),
         brake:controlsChanged || pressed.has('Space') || touchController.InputBrake>0,
+        boost:!controlsChanged && (pressed.has('ShiftLeft') || pressed.has('ShiftRight')),
       },s,STEP);
       const brakeReverse = resolveBrakeReverse(s.speed, touchController.InputBrake > 0);
       const combinedReverse = oldPhase !== 'outside' && brakeReverse.reverse;

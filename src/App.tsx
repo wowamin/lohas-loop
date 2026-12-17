@@ -61,7 +61,7 @@ function HUD({touch, ready, onHelp, onJournal}:{touch:boolean;ready:boolean;onHe
   const guidance = completed
     ? '五站任務完成，謝謝你一路相伴。你已將關懷送到城市的每一站。想再出發，可以重新開始旅程。'
     : outside
-      ? touch ? '使用方向控制與「前進／後退」移動奶奶輪椅。回到車尾上車標記，停下後點「奶奶上車」。' : '使用 WASD／方向鍵移動奶奶輪椅。回到巴士車尾的上車標記，停下後按「奶奶上車」或 E。'
+      ? touch ? '使用方向控制與「前進／後退」移動奶奶輪椅。回到車尾上車標記，停下後點「奶奶上車」。' : '使用 WASD／方向鍵移動奶奶輪椅，按住 Shift 加速 10%。回到巴士車尾的上車標記，停下後按「奶奶上車」或 E。'
       : phase !== 'stowed'
         ? '接送進行中，請等候升降平台與司機完成動作，再依畫面提示繼續。'
         : atArrival
@@ -89,8 +89,8 @@ function HUD({touch, ready, onHelp, onJournal}:{touch:boolean;ready:boolean;onHe
     </aside>
     <section className="destination-strip" aria-label="目前目的地與下一步"><div><strong>{completed?'五站任務完成':`下一站：${locations[mission].name}`}</strong><span>{completed?'可自由探索或重新開始':`直線距離 ${distance} m`}</span><small>{outside?'回到車尾標記，停下後點「奶奶上車」':phase!=='stowed'?'接送進行中，請等候動作完成':atArrival?speed>0?'已抵達，請煞車至 0 km/h 後互動':'已抵達並停穩，可點「奶奶下車」':completed?'謝謝你一路相伴。':distance<=18?'接近目的地，慢慢駛入金色圓環':'自由探索，或沿金色路線前往下一站'}</small></div><button type="button" aria-label="重新開始旅程" onClick={reset}>重來</button></section>
     {!touch&&<FirstTimeHint id="desktop-driving" className="drive-caption" enabled={ready&&!paused&&view==='game'}><span>EXPLORE AT YOUR OWN PACE</span><p>WASD 駕駛 · Space 煞車</p></FirstTimeHint>}
-    <section className="speed-panel" aria-label={`${outside?'輪椅速度':'車速'} ${speed} 公里每小時`}><span className="eyebrow">{outside?'WHEELCHAIR · 奶奶':'SERVICE VAN · 01'}</span><div><strong>{String(speed).padStart(2, '0')}</strong><span>km/h</span></div><div className="speed-track"><i style={{ width: `${Math.min(speed / (outside?6.5:120) * 100, 100)}%` }} /></div><small>{outside?'輪椅探索・巴士停駐':completed ? '自由探索中' : '樂活服務車 · 行程進行中'}</small><CameraSwitch /></section>
-    <footer><span className="keyboard-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 方向鍵 <span>{outside?'輪椅移動':'駕駛'}</span></span><span><kbd>Space</kbd> {outside?'停下':'煞車'}</span><span><kbd>C</kbd> 切換鏡頭</span><span><kbd>R</kbd> 重置車輛與行程</span><span className="mouse-look-hint">右鍵拖曳：環繞視角・滾輪縮放</span><span className="footer-note">單人 · 鍵盤／觸控操作</span></footer>
+    <section className="speed-panel" aria-label={`${outside?'輪椅速度':'車速'} ${speed} 公里每小時`}><span className="eyebrow">{outside?'WHEELCHAIR · 奶奶':'SERVICE VAN · 01'}</span><div><strong>{String(speed).padStart(2, '0')}</strong><span>km/h</span></div><div className="speed-track"><i style={{ width: `${Math.min(speed / (outside?7.2:120) * 100, 100)}%` }} /></div><small>{outside?'輪椅探索・巴士停駐':completed ? '自由探索中' : '樂活服務車 · 行程進行中'}</small><CameraSwitch /></section>
+    <footer><span className="keyboard-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 方向鍵 <span>{outside?'輪椅移動':'駕駛'}</span></span>{outside&&<span><kbd>Shift</kbd> 按住加速 10%</span>}<span><kbd>Space</kbd> {outside?'停下':'煞車'}</span><span><kbd>C</kbd> 切換鏡頭</span><span><kbd>R</kbd> 重置車輛與行程</span><span className="mouse-look-hint">右鍵拖曳：環繞視角・滾輪縮放</span><span className="footer-note">單人 · 鍵盤／觸控操作</span></footer>
     <TouchControls ready={ready} />
     <PassengerControls />
     <RouteMap />

@@ -26,11 +26,12 @@ export function wheelchairCollides(x: number, z: number, bus: Pick<VehicleState,
   };
   return circleBlocked(x,z,WHEELCHAIR_RADIUS)||circleBlocked(x+Math.sin(angle)*CAREGIVER_OFFSET,z+Math.cos(angle)*CAREGIVER_OFFSET,CAREGIVER_RADIUS);
 }
-export function stepWheelchair(chair: VehicleState, input: DrivingInput, bus: Pick<VehicleState,'x'|'z'|'angle'>, dt = 1/120, blockers: Obstacle[] = obstacles, limit = CITY_LIMIT) {
+export function stepWheelchair(chair: VehicleState, input: DrivingInput & { boost?: boolean }, bus: Pick<VehicleState,'x'|'z'|'angle'>, dt = 1/120, blockers: Obstacle[] = obstacles, limit = CITY_LIMIT) {
   const time=Math.max(0,Math.min(dt,.05));
   const angle=chair.angle+input.steer*1.8*time;
   if(!wheelchairCollides(chair.x,chair.z,bus,blockers,limit,angle))chair.angle=angle;
-  const target=input.brake ? 0 : input.throttle>0 ? WHEELCHAIR_MAX_SPEED : input.throttle<0 ? -1 : 0;
+  const speedMultiplier=input.boost ? 1.1 : 1;
+  const target=(input.brake ? 0 : input.throttle>0 ? WHEELCHAIR_MAX_SPEED : input.throttle<0 ? -1 : 0)*speedMultiplier;
   const rate=input.brake ? 8 : target ? 2.8 : 4;
   chair.speed += Math.sign(target-chair.speed)*Math.min(Math.abs(target-chair.speed),rate*time);
   if (Math.abs(chair.speed)<.001) chair.speed=0;
