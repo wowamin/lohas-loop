@@ -183,8 +183,8 @@ const vegetationPixels = [
 ];
 export const vegetation = vegetationPixels.map((pixel, i) => ({ id: `reference-tree-${i}`, position: referencePixelToWorld(pixel), kind: i === 52 ? 'palm' : 'tree', status: 'reuse-existing-instanced-geometry' }));
 export const decorations = [
-  { id: 'lighthouse', kind: 'lighthouse', position: referencePixelToWorld([246,527]), status: 'placeholder-missing-asset' },
-  { id: 'sailboat', kind: 'sailboat', position: referencePixelToWorld([116,455]), status: 'placeholder-missing-asset' },
+  { id: 'lighthouse', kind: 'lighthouse', position: referencePixelToWorld([246,527]), status: 'procedural-stylized' },
+  { id: 'sailboat', kind: 'sailboat', position: referencePixelToWorld([116,455]), status: 'procedural-stylized' },
   ...[[514,232],[920,375],[718,833]].map((pixel, i) => ({ id: `reference-house-${i}`, kind: 'house', position: referencePixelToWorld(pixel), status: 'reuse-existing-house-geometry' })),
 ];
 export const ruralPlots = [

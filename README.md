@@ -893,3 +893,12 @@ Repository：wowamin/lohas-rush。現有 `.github/workflows/deploy.yml` 會在�
 在 [Settings → Pages](https://github.com/wowamin/lohas-rush/settings/pages) 將 Source 設為 GitHub Actions；提交推送後於 [Actions](https://github.com/wowamin/lohas-rush/actions) 確認 build／deploy 成功。預期網址為 https://wowamin.github.io/lohas-rush/ ，不代表本次版本已上線。
 
 Vite 保留相對 base，可由 `/lohas-rush/` 子路徑載入。必須發布建置後的 `dist`，不可直接以 `main` 根目錄的 TypeScript 原始碼部署。若已開啟安裝版或離線版，關閉所有遊戲視窗再重新開啟以載入新版。
+
+### 3D 地景重建預覽（2026-12-22）
+
+依 `docs/references/world-map-reference.png` 的正式世界配置，更新西岸海水、淺灘、草地、東側山區、立體農田、魚塭、樹冠和道路視覺；在參考原座標新增原創低面數燈塔／帆船。保留 329 段道路及 114 棟既有建築、六據點座標、圓環總部／前庭噴水池／聖誕樹、碰撞、任務和既有 MAP UI。沒有引入真實道路、額外貼圖或多人功能。
+
+- `npm install`、`npm run dev`：啟動後在瀏覽器開啟 `/?scene=world-overview&quality=low`，按「斜俯視」或下拉選單檢查西岸、山區及據點；返回駕駛可檢查實際遊玩。
+- `npm --ignore-scripts run build`：執行原本的 `tsc -b && vite build`，略過會重新輸出既有美術資產的 `prebuild`。
+- `npm test`、`npm run test:world-phase2`、`npm run test:entrance-portals`：驗證地景、道路與任務相容性。
+- 此次未取得可運作的 Chromium/WebGL，因此尚未驗收著色器、全景畫面或實機效能；不是已完成上線版。請先以 Chrome 從上述檢視入口確認構圖、駕駛視角、GPS 與入口，再合併分支。
