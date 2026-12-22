@@ -90,8 +90,6 @@ export const parkedProps = (()=>{
   const h=secondaryBuildings.find(b=>b.id==='headquarters')!;
   const point=(x:number,z:number)=>({x:round(h.x+x*Math.cos(h.rotation)+z*Math.sin(h.rotation)),z:round(h.z+z*Math.cos(h.rotation)-x*Math.sin(h.rotation)),rotation:h.rotation});
   return [
-    {id:'meal-van',asset:'blueTruck' as const,...point(-17,0),halfX:2.6,halfZ:2.6},
-    {id:'parked-scooter',asset:'scooter' as const,...point(-17,-8),halfX:1,halfZ:1},
     {id:'roadside-cone',asset:'trafficCone' as const,...point(-17,-12),halfX:.4,halfZ:.4},
   ];
 })();

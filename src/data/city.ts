@@ -40,11 +40,18 @@ export const fountain = {x:roundabout.fountainCenter[0],z:roundabout.fountainCen
 const headquarters = buildings.find(building => building.id === 'headquarters')!;
 const hYaw=headquarters.rotation??0,hFront=headquarters.halfZ+.55;
 export const chairperson = { x: headquarters.x+.9*Math.cos(hYaw)+hFront*Math.sin(hYaw), y:.31,z:headquarters.z+hFront*Math.cos(hYaw)-.9*Math.sin(hYaw),rotation:hYaw,halfX:.6,halfZ:.6,kind:'npc' };
+const christmasTreeLateral = 19.5, christmasTreeForward = headquarters.halfZ + 7;
+export const headquartersChristmasTree = {
+  x: headquarters.x + christmasTreeLateral * Math.cos(hYaw) + christmasTreeForward * Math.sin(hYaw),
+  z: headquarters.z + christmasTreeForward * Math.cos(hYaw) - christmasTreeLateral * Math.sin(hYaw),
+  rotation: hYaw, halfX: 6.3, halfZ: 6.3, height: 19.2,
+};
 const baseObstacles: Obstacle[] = [
   ...campusFixtures,
   ...lohasIslandFixtures,
   ...fixtureObstacles(lohasIslandTrees),
   ...environmentTrees.filter(t=>!t.background).map(t=>({x:t.x,z:t.z,halfX:.35*t.scale,halfZ:.35*t.scale,kind:'reference-tree'})),
+  {...headquartersChristmasTree,kind:'christmas-tree'},
   chairperson,
   ...buildings.map(({x,z,halfX,halfZ,rotation})=>({...orientedBounds(x,z,halfX,halfZ,rotation),rotation:rotation??0,localHalfX:halfX,localHalfZ:halfZ,kind:'building'})),
   { x: fountain.x, z: fountain.z, halfX: fountain.radius, halfZ: fountain.halfZ, kind: 'fountain' },

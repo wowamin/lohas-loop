@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-22T08:15:05.500Z",
+  "typescript": {
+    "command": "npx.cmd tsc -b",
+    "passed": true
+  },
+  "build": {
+    "command": "npm.cmd --ignore-scripts run build",
+    "passed": true,
+    "modules": 766,
+    "prebuildSkippedToPreserveAssets": true
+  },
+  "existingTests": {
+    "command": "npm.cmd test",
+    "passed": 134,
+    "failed": 0
+  },
+  "browser": {
+    "passed": true,
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 (0x00002882) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "checks": {
+      "singleCanvas": true,
+      "northUpOrthographic": true,
+      "allBoundsInFrustum": true,
+      "eightNamedModelsMatchSource": true,
+      "allRoadSegmentsMatchSource": true,
+      "fountainMatchesSource": true,
+      "sixLabelsVisible": true,
+      "overlaysDoNotMovePlayerOrMission": true,
+      "normalDrivingBrakingReset": true,
+      "normalMapUnchanged": true,
+      "currentMarkerProjection": true,
+      "noOverviewInNormalGame": true,
+      "sixMapMarkersMatchSource": true,
+      "mobileMapLoads": true
+    },
+    "errors": []
+  },
+  "deployment": {
+    "date": "2026-12-22T08:14:27.631Z",
+    "url": "https://wowamin.github.io/lohas-loop/",
+    "status": "read-only-browser-observed",
+    "httpStatus": 200,
+    "scripts": [
+      "https://wowamin.github.io/lohas-loop/assets/index-DIb2H8S6.js"
+    ],
+    "markers": [
+      {
+        "id": "daihe",
+        "x": 568,
+        "z": 404
+      },
+      {
+        "id": "annan",
+        "x": 702,
+        "z": -96
+      },
+      {
+        "id": "longshan",
+        "x": -542,
+        "z": 400
+      },
+      {
+        "id": "yihe",
+        "x": -602,
+        "z": -116
+      },
+      {
+        "id": "xinying",
+        "x": 18,
+        "z": -482
+      }
+    ],
+    "errors": [],
+    "fountain": "translate(38 42)",
+    "headquarters": "translate(38 6)",
+    "island": "translate(-834 740)",
+    "mapViewBox": "-1536 -1536 3072 3072",
+    "screenshot": "deployed-map-ui.png",
+    "matchesLocalFiveFacilityMarkers": true,
+    "matchesLocalSixFacilityMarkers": true
+  },
+  "safety": {
+    "checkedAt": "2026-12-22T08:15:05.211Z",
+    "baselineFiles": 286,
+    "changed": [
+      "src/world/debug/WorldOverview.tsx",
+      "DEVELOPMENT_LOG.md"
+    ],
+    "unexpectedChanges": [],
+    "assetChanges": [],
+    "referenceImageUnchanged": true
+  },
+  "notTested": [
+    "Full six-site Chrome driving",
+    "Full boarding and interior regression",
+    "Physical mobile devices and Safari",
+    "PWA offline update",
+    "Performance benchmark",
+    "Every secondary building instance",
+    "Full deployed Three.js scene extraction"
+  ]
+}

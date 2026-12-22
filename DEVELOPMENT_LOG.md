@@ -1,5 +1,31 @@
 # 樂活長照城市與《樂活兜一圈》開發紀錄
 
+## 2026-12-22｜暫時撤下停放餐車與機車
+
+依使用者截圖，從 referenceWorld.ts 的 parkedProps 移除 meal-van 與 parked-scooter，串流模型與 city.ts 衍生碰撞同步移除；保留原模型程式／素材及 roadside-cone 交通錐。比對移除前資料，確認僅少兩個道具與兩個碰撞盒，其他碰撞、街道家具、建物及道路資料相同；比較雙方先正規化JSON，避免負零序列化差異。npm.cmd --ignore-scripts run build 通過（766 modules），未重生既有素材；此輪未重跑瀏覽器，未推送或部署。STEP 2A文件保持盤點當時快照。
+
+## 2026-12-22｜取消餐車配送浮動字樣
+
+依使用者要求，從 NearbyWorldLabels.tsx 移除「餐車配送・遊戲示意」及其附註的標籤定義，同步更新 README。餐車模型、位置、碰撞與其他據點標籤維持原狀，保留工作樹既有修改。npm.cmd --ignore-scripts run build 通過（766 modules），略過會重生素材的 prebuild；來源已無 meal-van-label。此輪未重跑瀏覽器或完整測試套件，未推送或部署。
+
+## 2026-12-22｜STEP 2A：現有 Lohas Loop 世界盤點，等待確認
+
+依使用者要求先盤點而不重建。執行 Get-Location、git status 與 Git 根目錄確認為 D:/lohas-loop、main；工作區與上層未找到 AGENTS.md。已檢查 README、package.json、DEVELOPMENT_LOG、src 與 public/assets，並實際檢視 docs/references/world-map-reference.png。保留開始時既有 README、city.ts、City.tsx、reference-world-phase2.test.mjs 與未追蹤 HeadquartersChristmasTree.ts 的修改；未操作 lohas_islands、破壞性 Git、提交、推送或部署。
+
+確認現有正常遊戲已經接入 referenceWorldLayout → referenceWorld 的參考圖世界，沒有另建道路或第二套場景。新增 tools/current-world-layout.mjs，直接匯入正式使用的資料，輸出 docs/world-layout/current-world-layout.json；每筆道路、建物、植栽、碰撞與任務／探索資料附來源檔案，另記錄來源雜湊、當前 Git 狀態及瀏覽器實測。世界 X±1536、Z±1024，3072×2048；114 棟建物、319 道路節點、329 段路、859 障礙、29 任務／探索圈、541 環境植栽／214 路樹／4 樂活島樹；中央總部(38,6)、前庭池(38,42)、出生點(354,478)。明確區分世界矩形、海岸線、可駕駛遮罩、18000×18000海面與3072×3072 MAP視窗；未使用歷史地理預覽或舊方格資料冒充正式座標。
+
+沿用既有 DEV-only world-overview 的同一 Canvas，修改 WorldOverview.tsx 並新增 CurrentWorldLayoutOverlay.tsx，補上北向正交取景、完整世界邊界、256單位格線，以及可切換的碰撞盒與五站任務／發現／互動圈。沿用六站名稱、原有斜俯視／近景與正常第三人稱；新增診斷資料核對8個具名實際模型的位置、朝向、Box3及329段道路端點／寬度。正式世界、道路、建築、碰撞、觸發定義、出生點、RouteMap及CSS均未改動。
+
+產出 docs/world-layout/WORLD_LAYOUT_DIFF.md、REUSABLE_ASSETS.md、README.md 及實際Chrome截圖：正上方、碰撞／觸發、斜俯視、原MAP全域／市區／手機與正式部署頁。素材唯讀掃描67個既有檔案，包含GLB節點／mesh資料、PNG／WebP尺寸及雜湊；重用既有路面、地形、山海、植栽、建築與材質。四個選用街道GLB缺檔時沿用既有程序fallback；燈塔／帆船仍為缺素材。瀏覽器非simple材質使用既有WebP，Node工具才使用程序DataTexture，沒有重生任何素材。
+
+建議先維持3072×2048、3:2；六站錨點大方向已符合原圖。主要待確認：中央總部＋前庭池是12/11使用者明示安排，與原圖池居中不同；參考圖放大建築符號與實際小模型的比例；329段道路的密集接駁、MAP缺少田園／完整植栽圖層，以及局部半徑307.6遊戲單位卻寫約1公里。以KEEP／MOVE候選／MODIFY／ADD／REVIEW分類，無法確認的實測比例、建物對應與地理尺度標pendingReview／unknown。後續候選檔案已列報告，本階段不執行。
+
+驗證：npx.cmd tsc -b通過；npm.cmd --ignore-scripts run build通過（766 modules），執行既有tsc＋Vite build並略過會覆寫GLB／WebP的prebuild；npm.cmd test共134項通過。新增tests/current-world-layout.browser.mjs，Chrome／RTX4060通過1800×1200北向正交、完整邊界、六站名稱、圖層切換不移動玩家／任務、8模型與329道路核對、一般遊戲W／Space／R、現有MAP投影及390×844手機模擬載入。首輪腳本直接check後立即讀取checkbox，早於R3F狀態提交，改為實際click並等待狀態後完整重跑通過。頁面／Shader錯誤0；正式輸出不含新增開發overlay／audit標記。開發程序起初遇sandbox spawn EPERM，經工具核准後正常執行。
+
+Chrome唯讀正式站HTTP200，六站MAP與本機一致，另核對總部／噴水池及viewBox，保存部署入口資產及截圖；不宣稱遠端完整3D場景或程式碼逐檔相同。開始時286檔來源／素材基線比對通過，既有素材、參考圖、正式遊戲來源與原先修改均保存。機器驗證在.test-artifacts/world-layout，重要實測已嵌入可交付JSON。
+
+未測全程六站Chrome實駕、完整上下車／室內、真實手機、Safari、PWA離線更新與效能基準；未逐一提取全部批次instance或遠端Three.js場景。依STEP 2A要求於此停止，等待使用者確認，不自行重建道路、移動建築或修改正式MAP。
+
 ## 2026-12-11｜總部移至圓環中心，噴水池改設前庭
 
 使用者指定「放在圓環中間，噴水池則放在樂活集團的前庭」。在共用配置加入centralHeadquarters：總部`(38,6)`、朝南、抵達點`(4,30)`，由原圓環南節點`(38,106)`接入；前庭噴水池`(38,42)`、池身半徑15×10、高度縮為原35%。沿用原總部GLB、占地及比例；圓環道路本體保持相同。將總部位置覆寫置於全部原基地分配之後，確認其他107棟次要建物位置及朝向不變，原總部基地留空。六個主要據點及所有識別維持相同。

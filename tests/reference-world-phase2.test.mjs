@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdirSync,writeFileSync} from 'node:fs';
-import {Raycaster,Vector3,InstancedMesh} from 'three';
+import {Box3,Raycaster,Vector3,InstancedMesh} from 'three';
 import {referenceWorldLayout as layout,secondaryBuildings} from '../src/world/data/referenceWorld.ts';
 import originalCatalog from '../src/world/data/referenceBuildingCatalog.json' with {type:'json'};
-import {buildings,locations,obstacles,fountain,chairperson} from '../src/data/city.ts';
+import {buildings,locations,obstacles,fountain,chairperson,headquartersChristmasTree} from '../src/data/city.ts';
+import {createHeadquartersChristmasTree} from '../src/game/HeadquartersChristmasTree.ts';
 import {createReferenceFountain} from '../src/game/geography/referenceFountainModel.ts';
 import {roads,nodeById,SPAWN,findRoadRoute} from '../src/data/roadNetwork.ts';
 import {collides} from '../src/game/collision/collisionSystem.ts';
@@ -77,4 +78,23 @@ test('headquarters occupies the island center with an accessible forecourt fount
    assert.deepEqual(fountainModel.position.toArray(),[fountain.x,0,fountain.z]);
    assert.equal(fountainModel.getObjectByName('fountain-pool-wall').scale.x*fountainModel.scale.x,fountain.radius);
  }finally{fountainModel.traverse(n=>{if(n instanceof InstancedMesh)n.dispose();});disposeModels([fountainModel]);}
+});
+
+test('the oversized Christmas tree decorates the entrance right side without blocking access',()=>{
+ const h=buildings.find(b=>b.id==='headquarters'),tree=headquartersChristmasTree;
+ assert(tree.x-h.x>h.halfX+tree.halfX);
+ assert(tree.z>h.z+h.halfZ);
+ assert.equal(tree.height,19.2);
+ assert(obstacles.some(o=>o.kind==='christmas-tree'&&o.x===tree.x&&o.z===tree.z));
+ assert(collides(tree.x,tree.z));
+ assert(!collides(...secondaryBuildings.find(b=>b.id==='headquarters').arrival));
+ assert(Math.abs(chairperson.x-tree.x)>tree.halfX+chairperson.halfX);
+ const model=createHeadquartersChristmasTree();
+ try{
+  const bounds=new Box3().setFromObject(model);
+  assert(bounds.max.y>17&&bounds.max.y<20);
+  assert.equal(model.getObjectByName('christmas-tree-ornaments').count,54);
+  assert.equal(model.getObjectByName('christmas-tree-warm-lights').count,144);
+  assert.equal(model.getObjectByName('christmas-tree-gifts').count,8);
+ }finally{model.traverse(n=>{if(n instanceof InstancedMesh)n.dispose();});disposeModels([model]);}
 });

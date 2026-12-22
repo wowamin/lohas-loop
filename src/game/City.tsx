@@ -8,6 +8,7 @@ import { NavigationRoute } from './NavigationRoute';
 import {ReferenceFountain} from './geography/ReferenceFountain';
 import { ChairpersonNPC } from './characters/ChairpersonNPC';
 import { HeadquartersBuilding } from './HeadquartersBuilding';
+import { HeadquartersChristmasTree } from './HeadquartersChristmasTree';
 import { ClinicBuilding } from './ClinicBuilding';
 import { DaiheCenterBuilding } from './DaiheCenterBuilding';
 import { AnnanCenterBuilding } from './AnnanCenterBuilding';
@@ -30,6 +31,7 @@ export function City({ onExplore }: { onExplore: () => void }) {
     <StaticScenery hiddenShops={hiddenShops} />
     <CenterCampuses />
     <HeadquartersBuilding />
+    <HeadquartersChristmasTree />
     <ClinicBuilding />
     <LohasIslandBuilding />
     <LohasIslandEntrance onExplore={onExplore} />
