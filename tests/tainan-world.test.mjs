@@ -60,8 +60,9 @@ test('reference terrain has a triangulated top, finite mountains, batched fields
  const model=createTainanEnvironment();try{
  assert(model.children.length<=24);assert.equal(model.userData.sourceCRS,'authored-reference-canvas');
  const top=model.getObjectByName('reference-island-top');assert(top.geometry.index.count>400,'island top must contain real triangles');
- const triangles=model.children.reduce((sum,m)=>sum+(m.geometry.index?.count??m.geometry.getAttribute('position').count)/3,0);assert(triangles<20000);assert.equal(model.userData.triangles,triangles);
- const pondWater=model.children.filter(m=>m.material===model.getObjectByName('reference-turquoise-ocean').material);assert.equal(pondWater.length,5,'one shared water material for ocean and four ponds');
+ const meshes=[];model.traverse(m=>{if(m.isMesh)meshes.push(m);});
+ const triangles=meshes.reduce((sum,m)=>sum+(m.geometry.index?.count??m.geometry.getAttribute('position').count)/3,0);assert(triangles<20000);assert.equal(model.userData.triangles,triangles);
+ const pondWater=meshes.filter(m=>/^fishpond-\d-water$/.test(m.name));assert.equal(pondWater.length,4);assert(pondWater.every(m=>m.material===pondWater[0].material),'one shared material for four ponds');assert.notEqual(pondWater[0].material,model.getObjectByName('reference-turquoise-ocean').material);
  const mountain=model.getObjectByName('reference-eastern-mountains').geometry,positions=mountain.getAttribute('position'),index=mountain.index;
  let coveredArea=0;
  for(let i=0;i<index.count;i+=3){const [a,b,c]=[index.getX(i),index.getX(i+1),index.getX(i+2)];const cross=(positions.getX(b)-positions.getX(a))*(positions.getZ(c)-positions.getZ(a))-(positions.getZ(b)-positions.getZ(a))*(positions.getX(c)-positions.getX(a));assert(cross<0,'mountain triangles face upward');coveredArea-=cross/2;}
@@ -75,7 +76,7 @@ test('reference terrain has a triangulated top, finite mountains, batched fields
  assert.equal(model.getObjectByName('reference-shore-break').material.uniforms.coastTime,model.userData.waterTime);
  assert(environmentTrees.length>400);assert(environmentTrees.filter(t=>!t.background).length>100);
  for(const tree of environmentTrees){assert(insideLand(tree.x,tree.z));for(const plot of referenceWorldLayout.ruralPlots)assert(!polygonContains(tree.x,tree.z,plot.polygon));}
- for(const m of model.children){assert(!m.castShadow);assert(Array.from(m.geometry.getAttribute('position').array).every(Number.isFinite));}
+ for(const m of meshes){assert(!m.castShadow);assert(Array.from(m.geometry.getAttribute('position').array).every(Number.isFinite));}
  const bounds=new Box3().setFromObject(model);assert(bounds.max.y>300&&bounds.min.x<-4000&&bounds.max.x>4000);
  }finally{disposeModels([model]);}
 });

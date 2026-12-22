@@ -27,7 +27,7 @@ export default function WorldOverview(){
     const bounds=layout.worldBounds;
     let halfH=Math.max((bounds.maxZ-bounds.minZ)*.58,(bounds.maxX-bounds.minX)*.58/aspect),target=[0,0,0];
     if(mode==='top'){c.position.set(0,3000,0);c.up.set(0,0,-1);}
-    else if(mode==='oblique'){halfH=Math.max(1400,1900/aspect);c.position.set(1200,1900,2300);c.up.set(0,1,0);}
+    else if(mode==='oblique'){halfH=Math.max(970,1640/aspect);c.position.set(0,2350,2000);c.up.set(0,1,0);}
     else if(mode==='scenery'){
       const view=sceneryViews[scenery];c.position.set(view.position[0],view.position[1],view.position[2]);c.up.set(0,1,0);target=view.target;halfH=Math.max(view.halfH,view.halfH*1.2/aspect);
     }else{
@@ -54,7 +54,7 @@ export default function WorldOverview(){
       models:modelNames.map(({id,name})=>{const object=scene.getObjectByName(name),definition=activeBuildings.find(b=>b.id===id);const bounds=object?new Box3().setFromObject(object):null;return{id,name,position:object?.getWorldPosition(new Vector3()).toArray()??null,rotation:object?.rotation.y??null,bounds:bounds&&!bounds.isEmpty()?{min:bounds.min.toArray(),max:bounds.max.toArray()}:null,configuredFootprint:definition?{halfX:definition.halfX,halfZ:definition.halfZ,height:definition.height}:null};}),
       overlay:{grid,collisions,triggers},canvasCount:document.querySelectorAll('canvas').length};
     window.__LOHAS_WORLD_REVIEW__={mode,scenery,buildings,portals,centralCampus:{headquarters:scene.getObjectByName('headquarters-reference-building')?.getWorldPosition(new Vector3()).toArray(),modelLoaded:!!scene.getObjectByName('headquarters-reference'),fountain:scene.getObjectByName('central-reference-fountain')?.getWorldPosition(new Vector3()).toArray()},roadSegments:roads?.userData.roadSegments??[],nodes:roads?.userData.nodes??{},canvasCount:document.querySelectorAll('canvas').length,
-      environment:{triangles:terrain?.userData.triangles,meshes:terrain?.children.length,trees:environmentTrees.length,forest:environmentTrees.filter(t=>t.background).length,groundedForest:vegetation?.userData.groundedForest,shoreBreak:!!terrain?.getObjectByName('reference-shore-break'),mountains:!!terrain?.getObjectByName('reference-eastern-mountains')}};
+      environment:{triangles:terrain?.userData.triangles,meshes:terrain?.children.length,trees:environmentTrees.length,forest:environmentTrees.filter(t=>t.background).length,groundedForest:vegetation?.userData.groundedForest,shoreBreak:!!terrain?.getObjectByName('reference-shore-break'),mountains:!!terrain?.getObjectByName('reference-eastern-mountains'),lighthouse:!!terrain?.getObjectByName('reference-lighthouse'),sailboat:!!terrain?.getObjectByName('reference-sailboat')}};
   });
   return <>
     {mode==='top'&&<CurrentWorldLayoutOverlay grid={grid} collisions={collisions} triggers={triggers}/>}

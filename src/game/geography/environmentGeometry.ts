@@ -64,9 +64,9 @@ export function mountainSurface(polygon: readonly Point[], heightAt: (x: number,
       }
   }
   const geometry = new THREE.BufferGeometry();geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));geometry.setIndex(indices);geometry.computeVertexNormals();
-  const colors: number[] = [], low = new THREE.Color('#579a50'), high = new THREE.Color('#b4d64f'), tint = new THREE.Color();
+  const colors: number[] = [], low = new THREE.Color('#46844c'), high = new THREE.Color('#b1c65c'), tint = new THREE.Color();
   for (let i = 0; i < vertices.length; i += 3) {
-    const y = vertices[i + 1], variation = Math.sin(vertices[i] * .013 + vertices[i + 2] * .021) * .035;
+    const y = vertices[i + 1], variation = Math.sin(vertices[i] * .013 + vertices[i + 2] * .021) * .09 + Math.cos(vertices[i + 2] * .029) * .045;
     tint.copy(low).lerp(high, THREE.MathUtils.clamp(y / 360 + variation, 0, 1)).toArray(colors, colors.length);
   }
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));return geometry;
