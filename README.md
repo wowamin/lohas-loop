@@ -893,3 +893,7 @@ Repository：wowamin/lohas-rush。現有 `.github/workflows/deploy.yml` 會在�
 在 [Settings → Pages](https://github.com/wowamin/lohas-rush/settings/pages) 將 Source 設為 GitHub Actions；提交推送後於 [Actions](https://github.com/wowamin/lohas-rush/actions) 確認 build／deploy 成功。預期網址為 https://wowamin.github.io/lohas-rush/ ，不代表本次版本已上線。
 
 Vite 保留相對 base，可由 `/lohas-rush/` 子路徑載入。必須發布建置後的 `dist`，不可直接以 `main` 根目錄的 TypeScript 原始碼部署。若已開啟安裝版或離線版，關閉所有遊戲視窗再重新開啟以載入新版。
+
+### Greybox 世界量體審閱
+
+開發伺服器啟動後開啟 `/?scene=greybox`；以現有世界資料檢查建物原比例、道路、山體及海岸，支援正上方／斜俯視／據點近景和尺標，不初始化遊戲存檔。詳細規格與驗收方式見 [Greybox 審閱指南](docs/greybox/README.md)。
