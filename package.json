@@ -23,6 +23,7 @@
     "test:progress": "node --test --test-isolation=none tests/progress.test.mjs",
     "test:pwa": "node tests/pwa.browser.mjs",
     "test:rendering:browser": "node tests/rendering.browser.mjs",
+    "test:sky:browser": "node tests/sky-visibility.browser.mjs",
     "test:campuses:browser": "node tests/campuses.browser.mjs",
     "benchmark:rendering": "node tools/measure-rendering.mjs",
     "test:orbit": "node tests/orbit.browser.mjs",

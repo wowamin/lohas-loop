@@ -6,6 +6,43 @@ import { SRGBColorSpace, NoColorSpace } from 'three';
 import { QUALITY } from '../src/game/rendering/quality.ts';
 import { createSurface } from '../src/game/rendering/materials.ts';
 import { spatialBatches } from '../src/game/rendering/spatialBatches.ts';
+import { createCelestialState, currentSkyHour, formatSkyHour, SKY_DAY_SECONDS } from '../src/game/rendering/celestialCycle.ts';
+
+test('the sun rises in map east and sets in map west, while the moon lights the night', () => {
+  const dawn = createCelestialState(6), noon = createCelestialState(12), dusk = createCelestialState(18), midnight = createCelestialState(0);
+  assert(dawn.sun.distanceTo({x:1,y:0,z:0}) < 1e-12);
+  assert(dusk.sun.distanceTo({x:-1,y:0,z:0}) < 1e-12);
+  assert(noon.sun.y > .9 && noon.sun.z > 0);
+  assert(midnight.sun.y < -.9 && midnight.moon.y > .9);
+  assert(createCelestialState(5.9).sun.y < 0 && createCelestialState(6.1).sun.y > 0);
+  assert(createCelestialState(17.9).sun.y > 0 && createCelestialState(18.1).sun.y < 0);
+  assert.equal(noon.daylight, 1); assert.equal(midnight.daylight, 0);
+});
+
+test('the celestial path stays continuous, normalized and finite for a full day', () => {
+  let eastWest = Infinity;
+  for (let minute = 0; minute <= 1440; minute++) {
+    const sample = createCelestialState(minute/60);
+    assert(Math.abs(sample.sun.length()-1) < 1e-12);
+    assert(Math.abs(sample.sun.dot(sample.moon)+1) < 1e-12);
+    assert(sample.daylight >= 0 && sample.daylight <= 1);
+    assert(sample.twilight >= 0 && sample.twilight <= 1);
+    if (minute >= 360 && minute <= 1080) {
+      assert(sample.sun.x <= eastWest + 1e-12); eastWest = sample.sun.x;
+    }
+  }
+  assert(createCelestialState(23.99999).sun.distanceTo(createCelestialState(0).sun) < .00001);
+  assert.deepEqual(createCelestialState(-1).sun.toArray(), createCelestialState(23).sun.toArray());
+});
+
+test('the sky clock advances at the game rate, pauses without drift and wraps at midnight', () => {
+  const clock = {skyHour:9,skyStartedAt:1000,skyAutomatic:true};
+  assert.equal(currentSkyHour(clock,1000+SKY_DAY_SECONDS*500),21);
+  assert.equal(currentSkyHour(clock,1000+SKY_DAY_SECONDS*1000),9);
+  assert.equal(currentSkyHour({...clock,skyAutomatic:false},1e9),9);
+  assert.equal(currentSkyHour(clock,0),9);
+  assert.equal(formatSkyHour(6.5),'06:30'); assert.equal(formatSkyHour(17.5),'17:30'); assert.equal(formatSkyHour(24),'00:00');
+});
 
 test('static scenery cells retain every instance once across positive and negative boundaries',()=>{
   const items=[[-129,0,-1],[-128,0,0],[-.01,0,127],[0,0,128],[127,0,127],[128,0,-128]].map(position=>({position}));

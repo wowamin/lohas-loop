@@ -5,6 +5,41 @@ import { createSurface } from '../src/game/rendering/materials.ts';
 import { useVisual } from '../src/stores/visual.ts';
 
 const device = { width: 1280, height: 720, dpr: 1, memory: 8, cores: 8, coarse: false };
+test('sky viewing returns to its original camera mode even after repeated day/night changes', () => {
+  const original=useVisual.getState();
+  try {
+    useVisual.getState().setViewMode('game');
+    useVisual.getState().openSkyView();
+    assert.equal(useVisual.getState().viewMode,'sky');
+    assert.equal(useVisual.getState().skyReturnMode,'game');
+    useVisual.getState().setTimeOfDay('night'); useVisual.getState().openSkyView();
+    assert.equal(useVisual.getState().skyReturnMode,'game');
+    useVisual.getState().closeSkyView(); assert.equal(useVisual.getState().viewMode,'game');
+    useVisual.getState().setViewMode('showcase'); useVisual.getState().openSkyView();
+    assert.equal(useVisual.getState().skyReturnMode,'showcase');
+    useVisual.getState().closeSkyView(); assert.equal(useVisual.getState().viewMode,'showcase');
+  } finally { useVisual.setState(original); }
+});
+test('sky controls keep manual hours, day/night shortcuts and automatic playback in sync', () => {
+  const original = useVisual.getState();
+  try {
+    useVisual.getState().setSkyAutomatic(false);
+    useVisual.getState().setSkyHour(6.5);
+    assert.equal(useVisual.getState().skyHour,6.5); assert.equal(useVisual.getState().timeOfDay,'day');
+    useVisual.getState().setSkyHour(18);
+    assert.equal(useVisual.getState().timeOfDay,'night');
+    useVisual.getState().setSkyHour(NaN);
+    assert.equal(useVisual.getState().skyHour,18);
+    useVisual.getState().setTimeOfDay('day');
+    assert.equal(useVisual.getState().skyHour,9); assert.equal(useVisual.getState().skyAutomatic,false);
+    useVisual.getState().setTimeOfDay('night');
+    assert.equal(useVisual.getState().skyHour,21);
+    useVisual.getState().setSkyHour(24);
+    assert.equal(useVisual.getState().skyHour,0); assert.equal(useVisual.getState().timeOfDay,'night');
+    useVisual.getState().setSkyAutomatic(true);
+    assert.equal(useVisual.getState().skyAutomatic,true);
+  } finally { useVisual.setState(original); }
+});
 test('device selection combines framebuffer resolution, optional memory and cores instead of assuming all phones are slow', () => {
   assert.equal(selectDeviceQuality(device).initial, 'high');
   assert.equal(selectDeviceQuality({ ...device, memory: 2 }).initial, 'low');

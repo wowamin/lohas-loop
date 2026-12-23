@@ -15,6 +15,7 @@ import { ExplorationJournal, ExplorationNotices } from './components/Exploration
 import { GraphicsControls } from './components/GraphicsControls';
 import { RenderEffects } from './game/rendering/RenderEffects';
 import { ShowcaseCamera } from './game/rendering/ShowcaseCamera';
+import { SkyCamera } from './game/rendering/SkyCamera';
 import { useVisual } from './stores/visual';
 import { QUALITY } from './game/rendering/quality';
 import { OfflinePanel } from './components/OfflinePanel';
@@ -104,10 +105,10 @@ export default function App() {
   const orientation=useOrientationAdvice();
   const orientationOpen=!isWorldOverview&&loading.ready&&overlay===null&&viewMode==='game'&&orientation.recommended;
   useLayoutEffect(()=>{
-    useGame.getState().setControlsPaused(isWorldOverview||!loading.ready||overlay!==null||viewMode==='showcase'||orientationOpen);
+    useGame.getState().setControlsPaused(isWorldOverview||!loading.ready||overlay!==null||viewMode!=='game'||orientationOpen);
     return ()=>useGame.getState().setControlsPaused(false);
   },[overlay,viewMode,loading.ready,orientationOpen]);
-  const changeOverlay=(value:'guide'|'journal'|'offline'|null)=>{useGame.getState().setControlsPaused(!loading.ready||value!==null||viewMode==='showcase'||(value===null&&orientation.recommended));setOverlay(value);};
+  const changeOverlay=(value:'guide'|'journal'|'offline'|null)=>{useGame.getState().setControlsPaused(!loading.ready||value!==null||viewMode!=='game'||(value===null&&orientation.recommended));setOverlay(value);};
   const [mobileGraphics, setMobileGraphics] = useState(() => window.matchMedia('(any-pointer: coarse), (max-width: 850px), (max-height: 500px) and (orientation: landscape)').matches);
   useEffect(() => {
     const query = window.matchMedia('(any-pointer: coarse), (max-width: 850px), (max-height: 500px) and (orientation: landscape)');
@@ -117,5 +118,5 @@ export default function App() {
   }, []);
   const [hasWebGL] = useState(supported);
   const [contextLost, setContextLost] = useState(false);
-  return <main data-time-of-day={timeOfDay} data-view-mode={viewMode} data-loading-state={loading.ready?'ready':'loading'} data-orientation-state={orientationOpen?'open':'closed'} data-guide-state={hasWebGL&&!contextLost&&guideOpen?'open':'closed'}><GraphicsBoundary>{hasWebGL && !contextLost ? <><Canvas shadows={QUALITY[quality].shadows ? 'soft' : false} dpr={[1,QUALITY[quality].dpr]} gl={{ antialias: true, powerPreference: 'high-performance' }} camera={{ position: [SPAWN.x, 9, SPAWN.z + 14], fov: 58, near: 0.1, far: 640 }} fallback={<GraphicsFallback />} onCreated={({ gl }) => { gl.domElement.addEventListener('webglcontextlost', event => { event.preventDefault(); setContextLost(true); }, { once: true }); }}><City onExplore={() => changeOverlay('journal')} /><Car lowDetail={quality==='low'} /><ShowcaseCamera /><RenderEffects /><AdaptiveQuality />{isWorldOverview&&WorldOverview&&<Suspense fallback={null}><WorldOverview /></Suspense>}</Canvas><LoadingProgress loading={loading} />{!isWorldOverview&&<><HUD ready={loading.ready&&!orientationOpen&&overlay===null} touch={mobileGraphics} onHelp={()=>changeOverlay('guide')} onJournal={()=>changeOverlay('journal')} /><GraphicsControls onOffline={()=>changeOverlay('offline')} />{guideOpen&&<DrivingGuide touch={mobileGraphics} onClose={()=>changeOverlay(null)} />}{overlay==='journal'&&<ExplorationJournal onClose={()=>changeOverlay(null)} />}{overlay==='offline'&&<OfflinePanel onClose={()=>changeOverlay(null)} />}{orientationOpen&&<OrientationNotice onContinue={orientation.dismiss} />}<ExplorationNotices /></>}</> : <GraphicsFallback />}</GraphicsBoundary></main>;
+  return <main data-time-of-day={timeOfDay} data-view-mode={viewMode} data-loading-state={loading.ready?'ready':'loading'} data-orientation-state={orientationOpen?'open':'closed'} data-guide-state={hasWebGL&&!contextLost&&guideOpen?'open':'closed'}><GraphicsBoundary>{hasWebGL && !contextLost ? <><Canvas shadows={QUALITY[quality].shadows ? 'soft' : false} dpr={[1,QUALITY[quality].dpr]} gl={{ antialias: true, powerPreference: 'high-performance' }} camera={{ position: [SPAWN.x, 9, SPAWN.z + 14], fov: 58, near: 0.1, far: 640 }} fallback={<GraphicsFallback />} onCreated={({ gl }) => { gl.domElement.addEventListener('webglcontextlost', event => { event.preventDefault(); setContextLost(true); }, { once: true }); }}><City onExplore={() => changeOverlay('journal')} /><Car lowDetail={quality==='low'} /><ShowcaseCamera /><SkyCamera /><RenderEffects /><AdaptiveQuality />{isWorldOverview&&WorldOverview&&<Suspense fallback={null}><WorldOverview /></Suspense>}</Canvas><LoadingProgress loading={loading} />{!isWorldOverview&&<><HUD ready={loading.ready&&!orientationOpen&&overlay===null} touch={mobileGraphics} onHelp={()=>changeOverlay('guide')} onJournal={()=>changeOverlay('journal')} /><GraphicsControls onOffline={()=>changeOverlay('offline')} />{guideOpen&&<DrivingGuide touch={mobileGraphics} onClose={()=>changeOverlay(null)} />}{overlay==='journal'&&<ExplorationJournal onClose={()=>changeOverlay(null)} />}{overlay==='offline'&&<OfflinePanel onClose={()=>changeOverlay(null)} />}{orientationOpen&&<OrientationNotice onContinue={orientation.dismiss} />}<ExplorationNotices /></>}</> : <GraphicsFallback />}</GraphicsBoundary></main>;
 }
