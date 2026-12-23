@@ -212,3 +212,18 @@ canvas.is-orbiting{cursor:grabbing}@media(any-pointer:coarse){.mouse-look-hint{d
 @media(max-width:700px) and (orientation:landscape){
   .passenger-panel{top:auto;bottom:calc(18px + env(safe-area-inset-bottom));left:calc(50% - 8px);transform:translateX(-50%);width:180px;z-index:31}
 }
+.graphics-controls{pointer-events:none}.graphics-controls>*{pointer-events:auto}
+.sky-controls{display:flex;justify-content:flex-end;gap:4px;width:max-content;margin:8px 0 0 auto;padding:4px;background:#f9fcfff0;border:1px solid #cedee9;border-radius:14px;box-shadow:0 3px 12px #24476615}
+.sky-controls button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:76px;min-height:44px;padding:8px 12px;border:0;border-radius:10px;color:#4b6680;font-size:12px;font-weight:600;touch-action:manipulation}
+.sky-controls button span{font-size:20px;line-height:1}
+.sky-controls button:hover{background:#e7f0f8}
+.sky-controls button[aria-pressed=true]{background:#f8df99;color:#67480f;box-shadow:0 1px 5px #9473291a}
+main[data-time-of-day=night] .sky-controls{background:#102242f5;border-color:#344b76}
+main[data-time-of-day=night] .sky-controls button{color:#b2c6e5}
+main[data-time-of-day=night] .sky-controls button:hover{background:#22385e}
+main[data-time-of-day=night] .sky-controls button[aria-pressed=true]{background:#d5e2ff;color:#243c69}
+main[data-time-of-day=night] header{background:linear-gradient(#09172bb3,transparent)}
+main[data-time-of-day=night] .brand{color:#edf3ff;text-shadow:0 1px 5px #071327}
+.drive-caption{top:202px}
+@media(any-pointer:coarse),(max-width:850px),(max-height:500px) and (orientation:landscape){.sky-controls{padding:3px;margin-top:6px}.sky-controls button{min-width:64px;padding:6px 10px}}
+@media(any-pointer:coarse) and (orientation:landscape),(max-width:850px) and (orientation:landscape),(max-height:500px) and (orientation:landscape){.sky-controls{margin-right:calc(min(80px,22vh) + 10px)}}

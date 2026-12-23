@@ -15,6 +15,7 @@ import { AnnanCenterBuilding } from './AnnanCenterBuilding';
 import { XinyingCenterBuilding } from './XinyingCenterBuilding';
 import { QiguCenterBuilding } from './QiguCenterBuilding';
 import { Lighting } from './rendering/Lighting';
+import { Snowfall } from './rendering/Snowfall';
 import { CenterCampuses } from './CenterCampuses';
 import { NearbyWorldLabels } from './NearbyWorldLabels';
 import { CenterInteriorEntrances } from './CenterInteriorEntrances';
@@ -27,6 +28,7 @@ export function City({ onExplore }: { onExplore: () => void }) {
   const completed = useGame(s => s.completed);
   return <>
     <Lighting />
+    {!isWorldOverview&&<Snowfall />}
     <TainanEnvironment />
     <StaticScenery hiddenShops={hiddenShops} />
     <CenterCampuses />

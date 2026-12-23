@@ -7,6 +7,7 @@ import { useGame } from '../../stores/game';
 import { buildings } from '../../data/city';
 import { QUALITY } from './quality';
 import { isWorldOverview } from '../../world/debug/overviewMode';
+import { Sky } from './Sky';
 
 export type RenderTelemetry = { environment: 'loading' | 'ready' | 'fallback'; fps: number; calls: number; beautyCalls: number; shadowCalls: number; triangles: number; geometries: number; textures: number; quality: string };
 declare global { interface Window { __LOHAS_RENDERING__?: RenderTelemetry } }
@@ -17,12 +18,13 @@ export function telemetry() {
 export function Lighting() {
   const { gl, scene, camera } = useThree();
   const quality = useVisual(s => s.quality), profile = QUALITY[quality];
+  const night = useVisual(s => s.timeOfDay) === 'night' && !isWorldOverview;
+  const skyColor = night ? '#203b65' : '#b9e4ff';
   const sun = useRef<THREE.DirectionalLight>(null);
   useEffect(() => {
     THREE.ColorManagement.enabled = true;
     gl.outputColorSpace = THREE.SRGBColorSpace;
     gl.toneMapping = THREE.ACESFilmicToneMapping;
-    gl.toneMappingExposure = .94;
     gl.shadowMap.enabled = profile.shadows; gl.shadowMap.type = THREE.PCFSoftShadowMap;
     // Only the low-poly environment uses this distance. City/vegetation culling
     // and the existing local shadow camera retain their original budgets.
@@ -30,9 +32,12 @@ export function Lighting() {
     const light=sun.current;
     if(light){light.shadow.map?.dispose();light.shadow.map=null;light.shadow.needsUpdate=true;}
     gl.shadowMap.needsUpdate=true;
-    scene.environmentIntensity=quality==='low'?.4:.55;
     telemetry().quality=quality;
   }, [gl,scene,camera,quality,profile]);
+  useEffect(() => {
+    gl.toneMappingExposure = night ? .8 : .94;
+    scene.environmentIntensity = night ? .1 : quality === 'low' ? .4 : .55;
+  }, [gl, scene, quality, night]);
   useEffect(() => {
     let active=true,source:THREE.DataTexture|undefined,filtered:THREE.WebGLRenderTarget|undefined;
     const generator=new THREE.PMREMGenerator(gl);
@@ -41,10 +46,10 @@ export function Lighting() {
       if(!active){hdr.dispose();return;}
       source=hdr;hdr.mapping=THREE.EquirectangularReflectionMapping;
       filtered=generator.fromEquirectangular(hdr);
-      scene.environment=filtered.texture;scene.background=hdr;scene.backgroundIntensity=.85;
+      scene.environment=filtered.texture;
       telemetry().environment='ready';generator.dispose();
     }).catch(()=>{if(active)telemetry().environment='fallback';generator.dispose();});
-    return ()=>{active=false;if(scene.environment===filtered?.texture)scene.environment=null;if(scene.background===source)scene.background=new THREE.Color('#c9dce9');source?.dispose();filtered?.dispose();generator.dispose();};
+    return ()=>{active=false;if(scene.environment===filtered?.texture)scene.environment=null;source?.dispose();filtered?.dispose();generator.dispose();};
   },[gl,scene]);
   useFrame(()=>{
     const light=sun.current;if(!light)return;
@@ -52,13 +57,13 @@ export function Lighting() {
     const target=visual.viewMode==='showcase'?buildings.find(b=>b.id===visual.building):undefined;
     const step=profile.shadowExtent*2/profile.shadowSize;
     const x=Math.round((target?.x??game.x)/step)*step,z=Math.round((target?.z??game.z)/step)*step;
-    light.position.set(x-38,64,z+30);light.target.position.set(x,0,z);light.target.updateMatrixWorld();
+    light.position.set(x+60,40,z-24);light.target.position.set(x,0,z);light.target.updateMatrixWorld();
   },-.4);
   return <>
-    <color attach="background" args={['#c9dce9']} />
-    {!isWorldOverview&&<fog attach="fog" args={['#c9dce9',profile.fogNear,profile.fogFar]} />}
-    <hemisphereLight args={['#e2efff','#857d65',.65]} />
-    <directionalLight ref={sun} color="#fff2dc" intensity={2.8} castShadow={profile.shadows}
+    <color attach="background" args={[skyColor]} />
+    {!isWorldOverview&&<><Sky /><fog attach="fog" args={[skyColor,profile.fogNear,profile.fogFar]} /></>}
+    <hemisphereLight args={[night ? '#8da9df' : '#e2efff', night ? '#25374e' : '#857d65', night ? .6 : .65]} />
+    <directionalLight ref={sun} color={night ? '#b6ceff' : '#fff2dc'} intensity={night ? .85 : 2.8} castShadow={profile.shadows}
       shadow-mapSize={[profile.shadowSize,profile.shadowSize]} shadow-camera-left={-profile.shadowExtent}
       shadow-camera-right={profile.shadowExtent} shadow-camera-top={profile.shadowExtent} shadow-camera-bottom={-profile.shadowExtent}
       shadow-camera-near={1} shadow-camera-far={180} shadow-bias={quality==='low'?-.0003:-.00012} shadow-normalBias={quality==='low'?.12:quality==='medium'?.055:.035} />

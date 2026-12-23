@@ -3,6 +3,12 @@ import { isQuality, QUALITY, readDeviceCapabilities, selectDeviceQuality, type Q
 
 const storageKey = 'lohas-rush-graphics-v1';
 const modeKey = 'lohas-rush-graphics-mode-v1';
+const timeKey = 'lohas-loop-time-of-day-v1';
+export type TimeOfDay = 'day' | 'night';
+function initialTimeOfDay(): TimeOfDay {
+  try { return localStorage.getItem(timeKey) === 'night' ? 'night' : 'day'; }
+  catch { return 'day'; }
+}
 const device = selectDeviceQuality(readDeviceCapabilities());
 function initialQuality(): { quality: Quality; mode: 'auto' | 'manual' } {
   if(typeof location!=='undefined'){const requested=new URLSearchParams(location.search).get('quality');if(isQuality(requested))return {quality:requested,mode:'manual'};}
@@ -13,6 +19,7 @@ function initialQuality(): { quality: Quality; mode: 'auto' | 'manual' } {
 }
 const initial = initialQuality();
 type VisualState = {
+  timeOfDay: TimeOfDay; setTimeOfDay: (value: TimeOfDay) => void;
   quality: Quality; bloom: boolean; viewMode: 'game' | 'showcase'; building: string;
   qualityMode: 'auto' | 'manual'; qualityReason: string; autoCeiling: Quality;
   captureRequest: number; captureStatus: string; panelOpen: boolean;
@@ -22,6 +29,12 @@ type VisualState = {
   requestCapture: () => void; setCaptureStatus: (value: string) => void; togglePanel: () => void;
 };
 export const useVisual = create<VisualState>(set => ({
+  timeOfDay: initialTimeOfDay(),
+  setTimeOfDay: timeOfDay => {
+    if (timeOfDay !== 'day' && timeOfDay !== 'night') return;
+    try { localStorage.setItem(timeKey, timeOfDay); } catch { /* Optional preference. */ }
+    set({ timeOfDay });
+  },
   quality: initial.quality, qualityMode:initial.mode, qualityReason:device.reason, autoCeiling:device.ceiling,
   bloom: false, viewMode: 'game', building: 'headquarters',
   captureRequest: 0, captureStatus: '', panelOpen: false,
